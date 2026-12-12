@@ -19,15 +19,25 @@ The project is developed as part of the Data-driven Application Development cour
 
 ```text
 P01-LoanDesk/
-├── data/                  # Input CSV files and master data
-├── src/                   # Python application modules
-├── tests/                 # Automated tests
-├── sql/                   # SQL reporting queries
-├── output/                # Generated results and reports
-├── powerplatform/         # Power Platform components
-├── main.py                # Main pipeline entry point
-├── requirements.txt       # Python dependencies
+├── data/                       # Input datasets
+├── General rules/              # Project rules and guidelines
+├── scripts/
+│   └── feedback_loop/          # Human review and R3 tuning scripts
+├── src/                        # Python application modules
+├── tests/                      # Automated tests
+├── sql/                        # SQL reporting and feedback queries
+├── output/
+│   ├── cache/                  # Cached API and Gemini responses
+│   ├── sql/                    # Generated SQL reports
+│   ├── tuned/                  # Tuned flags and analysis chart
+│   ├── reviews.csv             # Human review decisions
+│   ├── review_evidence.csv     # Evidence for case reviews
+│   ├── tuning_before_after.csv # R3 tuning comparison
+│   └── loandesk.db             # SQLite database
+├── main.py
+├── requirements.txt
 ├── README.md
+├── BRIEF.md
 ├── AI_USAGE_LOG.md
 ├── CONTRIBUTIONS.md
 └── .gitignore
@@ -86,3 +96,151 @@ See [`CONTRIBUTIONS.md`](CONTRIBUTIONS.md).
 ## AI Usage
 
 See [`AI_USAGE_LOG.md`](AI_USAGE_LOG.md) for documentation of AI-assisted work and verification.
+## Feedback Loop and Data Analysis
+
+### Human Review Process
+
+All 33 generated review cases were manually reviewed using the original desk notes and supporting loan, borrower, holiday, and extraction data.
+
+Each case received one review decision:
+
+- `Confirmed`: At least one generated reason code was verified.
+- `FalsePositive`: None of the generated reason codes was verified.
+- `NeedsMoreInfo`: Used only when a case could not genuinely be determined.
+
+Confirmed reason codes were stored separately from case-level review decisions.
+
+The review results are stored in:
+
+- `output/reviews.csv` — one review record per case.
+- SQLite `reviews` — review decisions and reviewer notes.
+- SQLite `review_codes` — individually confirmed reason codes.
+
+Review summary:
+
+| Review result | Cases |
+|---|---:|
+| Confirmed | 30 |
+| FalsePositive | 3 |
+| NeedsMoreInfo | 0 |
+| Total reviewed | 33 |
+
+### Precision by Rule
+
+Precision was calculated by comparing the original generated flags with the human-confirmed reason codes stored in SQLite.
+
+Precision formula:
+
+`Precision = Confirmed Flags / Total Flags * 100`
+
+Results:
+
+| Rule | Total Flags | Confirmed | False Positives | Precision |
+|---|---:|---:|---:|---:|
+| R1 | 6 | 6 | 0 | 100.00% |
+| R2 | 9 | 9 | 0 | 100.00% |
+| R3 | 11 | 8 | 3 | 72.73% |
+| R4 | 10 | 10 | 0 | 100.00% |
+| R5 | 2 | 2 | 0 | 100.00% |
+
+R3 had the lowest measured precision. Its three false positives were loans returned exactly two days after their due dates.
+
+### R3 Threshold Tuning
+
+The original R3 rule flags:
+
+- Loans that are still open and overdue as of 2026-10-30.
+- Loans returned after their due date, regardless of how many days late they were.
+
+The human review identified that returned loans up to two days late should be tolerated.
+
+Therefore, the tuned R3 rule uses a two-day grace period:
+
+- Still-open overdue loans remain flagged.
+- Returned loans one or two days late are not flagged.
+- Returned loans more than two days late remain flagged.
+- Loans returned on time or early are not flagged.
+
+The original implementation in `src/rules.py` remains unchanged. The tuned results are generated separately.
+
+### Before-and-After Results
+
+The tuned implementation was applied to all 60 accepted team loan records.
+
+| Metric | Original | Tuned |
+|---|---:|---:|
+| Total flags | 38 | 35 |
+| R3 flags | 11 | 8 |
+| Confirmed R3 flags retained | 8 | 8 |
+| R3 false positives | 3 | 0 |
+| R3 precision on reviewed flags | 72.73% | 100.00% |
+
+The removed false-positive records were:
+
+- `L-0005`
+- `L-0052`
+- `L-0059`
+
+All three were returned exactly two days late.
+
+All eight confirmed R3 flags were retained, including all still-open overdue loans. No non-R3 flags were changed.
+
+The tuned precision is measured against the same 11 manually reviewed original R3 flags. The 100% result should therefore be interpreted in the context of this reviewed dataset, rather than as a guarantee of future performance.
+
+### Running Feedback Loop Scripts
+
+Run all commands from the repository root directory.
+
+Use the following commands to validate and reproduce the feedback loop analysis:
+
+```powershell
+python scripts/feedback_loop/validate_reviews.py
+python scripts/feedback_loop/calculate_precision.py
+python scripts/feedback_loop/verify_tuning.py
+```
+
+To regenerate the analysis outputs when needed:
+
+```powershell
+python scripts/feedback_loop/generate_tuning.py
+python scripts/feedback_loop/create_r3_chart.py
+```
+
+The review creation and SQLite import scripts are:
+
+```powershell
+python scripts/feedback_loop/create_reviews.py
+python scripts/feedback_loop/import_reviews.py
+```
+
+**Important:** Run the SQLite import only once after the database has been freshly generated and the reviews have been prepared. The normal pipeline recreates the database, so importing reviews must happen after that pipeline run. Do not rebuild the database after importing reviews unless you intend to import them again.  
+
+### Generated Feedback Loop Outputs
+
+| File | Description |
+|---|---|
+| `output/review_evidence.csv` | Evidence used for manual case review |
+| `output/reviews.csv` | Human review decisions and confirmed codes |
+| `output/tuning_before_after.csv` | Comparison for all 60 accepted loans |
+| `output/tuned/tuned_flags.csv` | Complete tuned flag output |
+| `output/tuned/r3_precision_comparison.png` | Original versus tuned R3 precision chart |
+
+### Validation
+
+The feedback loop was validated through the following checks:
+
+1. All 33 cases were reviewed exactly once.
+2. All confirmed reason codes matched the original generated flags.
+3. All 33 review records were successfully imported into SQLite.
+4. SQLite contains 35 confirmed reason-code records.
+5. Precision was calculated separately for R1–R5.
+6. All eight confirmed R3 flags were retained after tuning.
+7. Exactly three false-positive R3 flags were removed.
+8. All non-R3 flags remained unchanged.
+9. The before-and-after comparison contains all 60 accepted loans.
+
+### Limitations
+
+The analysis uses a limited dataset of 60 accepted loans and 11 originally flagged R3 records. R5 also has only two reviewed flags. Precision values from these small samples should not be assumed to represent future performance.
+
+The tuned R3 output is kept separate from the original pipeline output to preserve the original rule implementation and allow comparison.
