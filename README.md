@@ -1,4 +1,4 @@
-# P01 — LoanDesk
+﻿# P01 â€” LoanDesk
 
 ## Project Overview
 
@@ -13,57 +13,60 @@ The project is developed as part of the Data-driven Application Development cour
 - Extract relevant information from free-text desk notes.
 - Apply rule-based checks to identify potentially problematic loans.
 - Store processed data and review cases in SQLite.
-- Provide reports and a review interface for users.
+- Generate SQL reports and run reports.
+- Provide a review interface for users.
 
 ## Repository Structure
 
 ```text
 P01-LoanDesk/
-├── data/                       # Input datasets
-├── General rules/              # Project rules and guidelines
-├── scripts/
-│   └── feedback_loop/          # Human review and R3 tuning scripts
-├── src/                        # Python application modules
-├── tests/                      # Automated tests
-├── sql/                        # SQL reporting and feedback queries
-├── output/
-│   ├── cache/                  # Cached API and Gemini responses
-│   ├── sql/                    # Generated SQL reports
-│   ├── tuned/                  # Tuned flags and analysis chart
-│   ├── reviews.csv             # Human review decisions
-│   ├── review_evidence.csv     # Evidence for case reviews
-│   ├── tuning_before_after.csv # R3 tuning comparison
-│   └── loandesk.db             # SQLite database
-├── main.py
-├── requirements.txt
-├── README.md
-├── BRIEF.md
-├── AI_USAGE_LOG.md
-├── CONTRIBUTIONS.md
-└── .gitignore
+â”œâ”€â”€ data/                       # Input datasets
+â”œâ”€â”€ General rules/              # Project rules and guidelines
+â”œâ”€â”€ scripts/
+â”‚   â””â”€â”€ feedback_loop/          # Human review and R3 tuning scripts
+â”œâ”€â”€ src/                        # Python application modules
+â”œâ”€â”€ tests/                      # Automated tests
+â”œâ”€â”€ sql/                        # SQL reporting and feedback queries
+â”œâ”€â”€ output/
+â”‚   â”œâ”€â”€ cache/                  # Cached API and Gemini responses
+â”‚   â”œâ”€â”€ sql/                    # Generated SQL reports
+â”‚   â”œâ”€â”€ tuned/                  # Tuned flags and analysis chart
+â”‚   â”œâ”€â”€ reviews.csv             # Human review decisions
+â”‚   â”œâ”€â”€ review_evidence.csv     # Evidence for case reviews
+â”‚   â”œâ”€â”€ tuning_before_after.csv # R3 tuning comparison
+â”‚   â””â”€â”€ loandesk.db             # SQLite database
+â”œâ”€â”€ main.py
+â”œâ”€â”€ requirements.txt
+â”œâ”€â”€ README.md
+â”œâ”€â”€ BRIEF.md
+â”œâ”€â”€ AI_USAGE_LOG.md
+â”œâ”€â”€ CONTRIBUTIONS.md
+â””â”€â”€ .gitignore
 ```
 
 ## Input Data
 
 The project uses the following input files:
 
-- `loans_team.csv` — team loan records, including intentionally invalid records.
-- `loans_solo.csv` — individual-scope loan records.
-- `assets.csv` — equipment master data.
-- `borrowers.csv` — borrower master data.
-- `llm_dev_set.csv` — development dataset for evaluating text extraction.
+- `loans_team.csv` â€” team loan records, including intentionally invalid records.
+- `assets.csv` â€” equipment master data.
+- `borrowers.csv` â€” borrower master data.
+- `llm_dev_set.csv` â€” development dataset used to evaluate text extraction.
+
+The current implementation uses team scope.
 
 ## Processing Pipeline
 
-The planned processing pipeline consists of:
+The processing pipeline consists of:
 
 1. Load input CSV files.
 2. Validate loan records and separate rejected records.
 3. Retrieve Hungarian public holiday data.
 4. Extract structured information from desk notes.
-5. Apply review rules.
-6. Store processed data in SQLite.
-7. Generate SQL reports and review outputs.
+5. Apply review rules and generate flags.
+6. Create review cases.
+7. Store processed data in SQLite.
+8. Generate SQL reports and output files.
 
 ## Data Validation
 
@@ -77,17 +80,68 @@ Loan records are checked in the required order:
 
 Each rejected record receives one reason code: the first failed validation check. Structural problems, such as missing required CSV columns, stop processing with an error.
 
+## F1 â€” Run Reporting and Logging
+
+The F1 functionality is implemented locally in Python because the required Power Automate Premium HTTP-trigger functionality is not available in the project environment.
+
+The Python implementation:
+
+- Generates a JSON run report containing the run ID, project ID, scope, timestamp, and processing counts.
+- Validates the report before recording it.
+- Stores run information in a local Excel workbook (`output/project_runs.xlsx`).
+- Prevents duplicate runs using the unique run ID.
+- Calculates a high-severity alert when at least one high-severity case exists.
+- Generates a JSON receipt (`output/flow_receipt.json`) containing the run ID, processing status, and alert indicator.
+
+**Implementation limitation:** This is a Python-based substitute for the intended Power Automate flow. It does not update a cloud-hosted OneDrive workbook, send email alerts, or provide an HTTP response. These differences are documented as a deviation from the original flow requirement.
+
 ## Testing
 
-The project uses pytest for automated testing. Tests cover data validation, rejection reasons, validation priority, and important boundary conditions.
+The project uses pytest for automated testing.
+
+Tests cover data validation, extraction, processing rules, reporting, run logging, duplicate detection, error handling, and other application functionality.
+
+Run the test suite with:
+
+```powershell
+py -m pytest -q
+```
 
 ## Installation and Execution
 
-Installation instructions and the complete pipeline command will be added as the application is implemented.
+Install the required dependencies:
+
+```powershell
+py -m pip install -r requirements.txt
+```
+
+Run the complete team pipeline:
+
+```powershell
+py main.py
+```
+
+Run the pipeline and record the F1 run report:
+
+```powershell
+py main.py --log-run
+```
 
 ## Reports and Outputs
 
-Generated files will be stored in the `output/` directory. This section will be updated as the pipeline and reports are implemented.
+Generated files are stored in the `output/` directory.
+
+Important outputs include:
+
+- `accepted_loans.csv` â€” validated loan records.
+- `rejected.csv` â€” rejected loan records and validation reasons.
+- `flags.csv` â€” generated review flags.
+- `cases.csv` â€” generated review cases.
+- `loandesk.db` â€” SQLite database containing processed data.
+- `run_report.json` â€” report generated for a pipeline execution.
+- `project_runs.xlsx` â€” local Excel run history.
+- `flow_receipt.json` â€” local receipt for the F1 logging operation.
+- `sql/` â€” generated SQL report outputs.
 
 ## Team Contributions
 
@@ -112,9 +166,9 @@ Confirmed reason codes were stored separately from case-level review decisions.
 
 The review results are stored in:
 
-- `output/reviews.csv` — one review record per case.
-- SQLite `reviews` — review decisions and reviewer notes.
-- SQLite `review_codes` — individually confirmed reason codes.
+- `output/reviews.csv` â€” one review record per case.
+- SQLite `reviews` â€” review decisions and reviewer notes.
+- SQLite `review_codes` â€” individually confirmed reason codes.
 
 Review summary:
 
@@ -233,7 +287,7 @@ The feedback loop was validated through the following checks:
 2. All confirmed reason codes matched the original generated flags.
 3. All 33 review records were successfully imported into SQLite.
 4. SQLite contains 35 confirmed reason-code records.
-5. Precision was calculated separately for R1–R5.
+5. Precision was calculated separately for R1â€“R5.
 6. All eight confirmed R3 flags were retained after tuning.
 7. Exactly three false-positive R3 flags were removed.
 8. All non-R3 flags remained unchanged.
@@ -244,3 +298,6 @@ The feedback loop was validated through the following checks:
 The analysis uses a limited dataset of 60 accepted loans and 11 originally flagged R3 records. R5 also has only two reviewed flags. Precision values from these small samples should not be assumed to represent future performance.
 
 The tuned R3 output is kept separate from the original pipeline output to preserve the original rule implementation and allow comparison.
+
+
+
