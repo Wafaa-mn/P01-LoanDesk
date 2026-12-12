@@ -1,0 +1,39 @@
+﻿CaseID,Severity,RuleID,ReasonCode,DeskNote,DueDate,ReturnedDate,item_condition,missing_accessories,extension_requested
+L-0002,Medium,R1,DUE_ON_HOLIDAY,"Device still out; reminder email sent, no answer so far.",2026-12-25,,not_inspected,[],False
+L-0002,Medium,R4,TOO_MANY_OPEN_LOANS,"Device still out; reminder email sent, no answer so far.",2026-12-25,,not_inspected,[],False
+L-0003,High,R2,DAMAGED_OR_INCOMPLETE,"Damaged display, needs repair before the next loan.",2026-10-10,2026-10-09,damaged,[],False
+L-0004,High,R3,LATE_OR_OVERDUE,"Open loan, nothing to report.",2026-10-25,,not_inspected,[],False
+L-0005,High,R3,LATE_OR_OVERDUE,"Device tested on return, works fine. Nothing missing.",2026-10-07,2026-10-09,good,[],False
+L-0006,Medium,R4,TOO_MANY_OPEN_LOANS,Not returned yet. No message from the borrower.,2026-10-30,,not_inspected,[],False
+L-0007,High,R2,DAMAGED_OR_INCOMPLETE,Checked at the desk: no visible issues. The USB-C cable is missing.,2026-10-10,2026-10-10,good,"[""USB-C cable""]",False
+L-0009,Medium,R4,TOO_MANY_OPEN_LOANS,Not back yet. Borrower emailed that the project runs longer and asked to keep it one more week.,2026-11-08,,not_inspected,[],True
+L-0011,High,R1,DUE_ON_HOLIDAY,"Open loan, nothing to report.",2026-10-23,,not_inspected,[],False
+L-0011,High,R3,LATE_OR_OVERDUE,"Open loan, nothing to report.",2026-10-23,,not_inspected,[],False
+L-0011,High,R4,TOO_MANY_OPEN_LOANS,"Open loan, nothing to report.",2026-10-23,,not_inspected,[],False
+L-0013,High,R2,DAMAGED_OR_INCOMPLETE,"Damaged screen, needs repair before the next loan. Missing items: USB-C dongle and power adapter.",2026-09-27,2026-09-27,damaged,"[""USB-C dongle"", ""power adapter""]",False
+L-0016,Medium,R1,DUE_ON_HOLIDAY,Not returned yet. No message from the borrower.,2026-12-26,,not_inspected,[],False
+L-0018,High,R3,LATE_OR_OVERDUE,Not back yet. Borrower emailed that the project runs longer and asked to keep it one more week.,2026-10-21,,not_inspected,[],True
+L-0018,High,R5,EXTENSION_ON_OVERDUE,Not back yet. Borrower emailed that the project runs longer and asked to keep it one more week.,2026-10-21,,not_inspected,[],True
+L-0020,Medium,R4,TOO_MANY_OPEN_LOANS,Not returned yet. No message from the borrower.,2026-11-08,,not_inspected,[],False
+L-0023,High,R2,DAMAGED_OR_INCOMPLETE,"Damaged screen, needs repair before the next loan.",2026-10-22,2026-10-22,damaged,[],False
+L-0026,Medium,R4,TOO_MANY_OPEN_LOANS,"Device still out; reminder email sent, no answer so far.",2026-11-26,,not_inspected,[],False
+L-0027,Medium,R4,TOO_MANY_OPEN_LOANS,"Open loan, nothing to report.",2026-11-24,,not_inspected,[],False
+L-0029,High,R2,DAMAGED_OR_INCOMPLETE,Borrower dropped it; the motor arm is broken.,2026-10-24,2026-10-24,damaged,[],False
+L-0035,Medium,R1,DUE_ON_HOLIDAY,Not returned yet. No message from the borrower.,2026-12-26,,not_inspected,[],False
+L-0037,High,R3,LATE_OR_OVERDUE,"Device still out; reminder email sent, no answer so far.",2026-10-18,,not_inspected,[],False
+L-0038,High,R2,DAMAGED_OR_INCOMPLETE,Clean and working. The windscreen is missing.,2026-10-24,2026-10-22,good,"[""windscreen""]",False
+L-0040,High,R2,DAMAGED_OR_INCOMPLETE,"Device tested on return, works fine. Kit incomplete: no battery charger.",2026-10-21,2026-10-19,good,"[""battery charger""]",False
+L-0041,Medium,R1,DUE_ON_HOLIDAY,Not back yet. Borrower emailed that the project runs longer and asked to keep it one more week.,2026-12-25,,not_inspected,[],True
+L-0043,High,R2,DAMAGED_OR_INCOMPLETE,Clean and working. The windscreen is missing.,2026-10-12,2026-10-10,good,"[""windscreen""]",False
+L-0045,Medium,R4,TOO_MANY_OPEN_LOANS,"Borrower called the desk: needs the device until the exhibition is over, asks for an extension.",2026-11-08,,not_inspected,[],True
+L-0046,Medium,R4,TOO_MANY_OPEN_LOANS,"Device still out; reminder email sent, no answer so far.",2026-10-30,,not_inspected,[],False
+L-0047,High,R3,LATE_OR_OVERDUE,Still out. Request received for a short extension because of a thesis deadline.,2026-10-28,,not_inspected,[],True
+L-0047,High,R5,EXTENSION_ON_OVERDUE,Still out. Request received for a short extension because of a thesis deadline.,2026-10-28,,not_inspected,[],True
+L-0049,Medium,R4,TOO_MANY_OPEN_LOANS,"Device still out; reminder email sent, no answer so far.",2026-11-16,,not_inspected,[],False
+L-0050,High,R3,LATE_OR_OVERDUE,Checked at the desk: no visible issues.,2026-10-02,2026-10-05,good,[],False
+L-0051,High,R2,DAMAGED_OR_INCOMPLETE,Borrower dropped it; the lens is broken.,2026-10-06,2026-10-04,damaged,[],False
+L-0052,High,R3,LATE_OR_OVERDUE,"Device tested on return, works fine. Complete kit.",2026-10-05,2026-10-07,good,[],False
+L-0055,Medium,R1,DUE_ON_HOLIDAY,"Device still out; reminder email sent, no answer so far.",2026-12-25,,not_inspected,[],False
+L-0056,High,R3,LATE_OR_OVERDUE,"Device still out; reminder email sent, no answer so far.",2026-10-12,,not_inspected,[],False
+L-0058,High,R3,LATE_OR_OVERDUE,"Device tested on return, works fine.",2026-09-30,2026-10-06,good,[],False
+L-0059,High,R3,LATE_OR_OVERDUE,Rubber grip is a bit worn but everything works. Nothing missing.,2026-09-18,2026-09-20,worn,[],False

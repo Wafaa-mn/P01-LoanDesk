@@ -1,6 +1,6 @@
 pandas
 pytest
 requests
-
 google-genai
 pydantic
+openpyxl

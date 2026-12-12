@@ -1,0 +1,34 @@
+﻿CaseID,ReviewDecision,ConfirmedCodes,ReviewerNotes
+L-0002,Confirmed,DUE_ON_HOLIDAY;TOO_MANY_OPEN_LOANS,The loan was still open and its due date was a Hungarian public holiday. The borrower's number of open loans exceeded the permitted limit.
+L-0003,Confirmed,DAMAGED_OR_INCOMPLETE,The original desk note reported damage or missing accessories.
+L-0004,Confirmed,LATE_OR_OVERDUE,The loan was overdue while still open or was returned more than 2 days late.
+L-0005,FalsePositive,,False positive: returned 2 days late; within the project's 2-day tolerance.
+L-0006,Confirmed,TOO_MANY_OPEN_LOANS,The borrower's number of open loans exceeded the permitted limit.
+L-0007,Confirmed,DAMAGED_OR_INCOMPLETE,The original desk note reported damage or missing accessories.
+L-0009,Confirmed,TOO_MANY_OPEN_LOANS,The borrower's number of open loans exceeded the permitted limit.
+L-0011,Confirmed,DUE_ON_HOLIDAY;LATE_OR_OVERDUE;TOO_MANY_OPEN_LOANS,The loan was still open and its due date was a Hungarian public holiday. The loan was overdue while still open or was returned more than 2 days late. The borrower's number of open loans exceeded the permitted limit.
+L-0013,Confirmed,DAMAGED_OR_INCOMPLETE,The original desk note reported damage or missing accessories.
+L-0016,Confirmed,DUE_ON_HOLIDAY,The loan was still open and its due date was a Hungarian public holiday.
+L-0018,Confirmed,LATE_OR_OVERDUE;EXTENSION_ON_OVERDUE,The loan was overdue while still open or was returned more than 2 days late. An extension was requested while the loan was still overdue.
+L-0020,Confirmed,TOO_MANY_OPEN_LOANS,The borrower's number of open loans exceeded the permitted limit.
+L-0023,Confirmed,DAMAGED_OR_INCOMPLETE,The original desk note reported damage or missing accessories.
+L-0026,Confirmed,TOO_MANY_OPEN_LOANS,The borrower's number of open loans exceeded the permitted limit.
+L-0027,Confirmed,TOO_MANY_OPEN_LOANS,The borrower's number of open loans exceeded the permitted limit.
+L-0029,Confirmed,DAMAGED_OR_INCOMPLETE,The original desk note reported damage or missing accessories.
+L-0035,Confirmed,DUE_ON_HOLIDAY,The loan was still open and its due date was a Hungarian public holiday.
+L-0037,Confirmed,LATE_OR_OVERDUE,The loan was overdue while still open or was returned more than 2 days late.
+L-0038,Confirmed,DAMAGED_OR_INCOMPLETE,The original desk note reported damage or missing accessories.
+L-0040,Confirmed,DAMAGED_OR_INCOMPLETE,The original desk note reported damage or missing accessories.
+L-0041,Confirmed,DUE_ON_HOLIDAY,The loan was still open and its due date was a Hungarian public holiday.
+L-0043,Confirmed,DAMAGED_OR_INCOMPLETE,The original desk note reported damage or missing accessories.
+L-0045,Confirmed,TOO_MANY_OPEN_LOANS,The borrower's number of open loans exceeded the permitted limit.
+L-0046,Confirmed,TOO_MANY_OPEN_LOANS,The borrower's number of open loans exceeded the permitted limit.
+L-0047,Confirmed,LATE_OR_OVERDUE;EXTENSION_ON_OVERDUE,The loan was overdue while still open or was returned more than 2 days late. An extension was requested while the loan was still overdue.
+L-0049,Confirmed,TOO_MANY_OPEN_LOANS,The borrower's number of open loans exceeded the permitted limit.
+L-0050,Confirmed,LATE_OR_OVERDUE,The loan was overdue while still open or was returned more than 2 days late.
+L-0051,Confirmed,DAMAGED_OR_INCOMPLETE,The original desk note reported damage or missing accessories.
+L-0052,FalsePositive,,False positive: returned 2 days late; within the project's 2-day tolerance.
+L-0055,Confirmed,DUE_ON_HOLIDAY,The loan was still open and its due date was a Hungarian public holiday.
+L-0056,Confirmed,LATE_OR_OVERDUE,The loan was overdue while still open or was returned more than 2 days late.
+L-0058,Confirmed,LATE_OR_OVERDUE,The loan was overdue while still open or was returned more than 2 days late.
+L-0059,FalsePositive,,False positive: returned 2 days late; within the project's 2-day tolerance.

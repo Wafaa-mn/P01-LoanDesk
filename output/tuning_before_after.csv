@@ -1,0 +1,61 @@
+﻿LoanID,DueDate,ReturnedDate,LoanStatus,DaysLate,OriginalR3Flag,TunedR3Flag,ReviewDecision,R3Confirmed,TuningAction
+L-0001,2026-10-12,2026-10-10,Returned,-2,False,False,,False,No original R3 flag
+L-0002,2026-12-25,,Still open,,False,False,Confirmed,False,No original R3 flag
+L-0003,2026-10-10,2026-10-09,Returned,-1,False,False,Confirmed,False,No original R3 flag
+L-0004,2026-10-25,,Still open,,True,True,Confirmed,True,Retained
+L-0005,2026-10-07,2026-10-09,Returned,2,True,False,FalsePositive,False,Removed by 2-day grace period
+L-0006,2026-10-30,,Still open,,False,False,Confirmed,False,No original R3 flag
+L-0007,2026-10-10,2026-10-10,Returned,0,False,False,Confirmed,False,No original R3 flag
+L-0008,2026-09-08,2026-09-07,Returned,-1,False,False,,False,No original R3 flag
+L-0009,2026-11-08,,Still open,,False,False,Confirmed,False,No original R3 flag
+L-0010,2026-09-22,2026-09-22,Returned,0,False,False,,False,No original R3 flag
+L-0011,2026-10-23,,Still open,,True,True,Confirmed,True,Retained
+L-0012,2026-10-13,2026-10-13,Returned,0,False,False,,False,No original R3 flag
+L-0013,2026-09-27,2026-09-27,Returned,0,False,False,Confirmed,False,No original R3 flag
+L-0014,2026-11-26,,Still open,,False,False,,False,No original R3 flag
+L-0015,2026-10-14,2026-10-14,Returned,0,False,False,,False,No original R3 flag
+L-0016,2026-12-26,,Still open,,False,False,Confirmed,False,No original R3 flag
+L-0017,2026-09-30,2026-09-28,Returned,-2,False,False,,False,No original R3 flag
+L-0018,2026-10-21,,Still open,,True,True,Confirmed,True,Retained
+L-0019,2026-09-21,2026-09-19,Returned,-2,False,False,,False,No original R3 flag
+L-0020,2026-11-08,,Still open,,False,False,Confirmed,False,No original R3 flag
+L-0021,2026-09-09,2026-09-09,Returned,0,False,False,,False,No original R3 flag
+L-0022,2026-10-15,2026-10-13,Returned,-2,False,False,,False,No original R3 flag
+L-0023,2026-10-22,2026-10-22,Returned,0,False,False,Confirmed,False,No original R3 flag
+L-0024,2026-09-27,2026-09-27,Returned,0,False,False,,False,No original R3 flag
+L-0025,2026-10-11,2026-10-10,Returned,-1,False,False,,False,No original R3 flag
+L-0026,2026-11-26,,Still open,,False,False,Confirmed,False,No original R3 flag
+L-0027,2026-11-24,,Still open,,False,False,Confirmed,False,No original R3 flag
+L-0028,2026-09-30,2026-09-30,Returned,0,False,False,,False,No original R3 flag
+L-0029,2026-10-24,2026-10-24,Returned,0,False,False,Confirmed,False,No original R3 flag
+L-0030,2026-09-29,2026-09-29,Returned,0,False,False,,False,No original R3 flag
+L-0031,2026-10-22,2026-10-21,Returned,-1,False,False,,False,No original R3 flag
+L-0032,2026-11-04,,Still open,,False,False,,False,No original R3 flag
+L-0033,2026-12-09,,Still open,,False,False,,False,No original R3 flag
+L-0034,2026-10-25,2026-10-25,Returned,0,False,False,,False,No original R3 flag
+L-0035,2026-12-26,,Still open,,False,False,Confirmed,False,No original R3 flag
+L-0036,2026-10-13,2026-10-11,Returned,-2,False,False,,False,No original R3 flag
+L-0037,2026-10-18,,Still open,,True,True,Confirmed,True,Retained
+L-0038,2026-10-24,2026-10-22,Returned,-2,False,False,Confirmed,False,No original R3 flag
+L-0039,2026-09-22,2026-09-21,Returned,-1,False,False,,False,No original R3 flag
+L-0040,2026-10-21,2026-10-19,Returned,-2,False,False,Confirmed,False,No original R3 flag
+L-0041,2026-12-25,,Still open,,False,False,Confirmed,False,No original R3 flag
+L-0042,2026-09-25,2026-09-23,Returned,-2,False,False,,False,No original R3 flag
+L-0043,2026-10-12,2026-10-10,Returned,-2,False,False,Confirmed,False,No original R3 flag
+L-0044,2026-09-11,2026-09-10,Returned,-1,False,False,,False,No original R3 flag
+L-0045,2026-11-08,,Still open,,False,False,Confirmed,False,No original R3 flag
+L-0046,2026-10-30,,Still open,,False,False,Confirmed,False,No original R3 flag
+L-0047,2026-10-28,,Still open,,True,True,Confirmed,True,Retained
+L-0048,2026-12-06,,Still open,,False,False,,False,No original R3 flag
+L-0049,2026-11-16,,Still open,,False,False,Confirmed,False,No original R3 flag
+L-0050,2026-10-02,2026-10-05,Returned,3,True,True,Confirmed,True,Retained
+L-0051,2026-10-06,2026-10-04,Returned,-2,False,False,Confirmed,False,No original R3 flag
+L-0052,2026-10-05,2026-10-07,Returned,2,True,False,FalsePositive,False,Removed by 2-day grace period
+L-0053,2026-10-26,2026-10-25,Returned,-1,False,False,,False,No original R3 flag
+L-0054,2026-11-18,,Still open,,False,False,,False,No original R3 flag
+L-0055,2026-12-25,,Still open,,False,False,Confirmed,False,No original R3 flag
+L-0056,2026-10-12,,Still open,,True,True,Confirmed,True,Retained
+L-0057,2026-09-07,2026-09-05,Returned,-2,False,False,,False,No original R3 flag
+L-0058,2026-09-30,2026-10-06,Returned,6,True,True,Confirmed,True,Retained
+L-0059,2026-09-18,2026-09-20,Returned,2,True,False,FalsePositive,False,Removed by 2-day grace period
+L-0060,2026-10-06,2026-10-06,Returned,0,False,False,,False,No original R3 flag
