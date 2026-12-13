@@ -319,5 +319,6 @@ CI status badge:
 
 ![LoanDesk CI](https://github.com/Wafaa-mn/P01-LoanDesk/actions/workflows/ci.yml/badge.svg)
 
-[Verification status and failing/fixed run procedure](evidence/X6.md). Hosted failing and successful run links are outstanding; the workflow has not been executed on GitHub in this preparation environment.
+[Verification status and failing/fixed run procedure](evidence/X6.md). Hosted CI verification completed successfully, including an intentional failing run and a successful fix.
+
 
