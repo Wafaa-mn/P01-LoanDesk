@@ -1,4 +1,4 @@
-
+﻿
 from __future__ import annotations
 
 import argparse
@@ -23,7 +23,7 @@ def save_outputs(
     output_dir.mkdir(parents=True, exist_ok=True)
 
     accepted_path = output_dir / "accepted_loans.csv"
-    rejected_path = output_dir / "rejected.csv"
+    rejected_path = output_dir / "rejected_rows.csv"
 
     accepted.to_csv(accepted_path, index=False)
     rejected.to_csv(rejected_path, index=False)

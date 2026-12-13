@@ -1,4 +1,4 @@
-"""Generate a standalone data-quality report from the input CSVs and quarantine."""
+﻿"""Generate a standalone data-quality report from the input CSVs and quarantine."""
 import csv
 from collections import Counter
 from datetime import date
@@ -55,7 +55,7 @@ def generate(root=ROOT):
                 charts.append(f'<h3>{escape(field)} distribution</h3>'+ (visual or '<p>No valid values.</p>'))
         sections.append(f'<section><h2>{escape(path.name)} · {len(rows)} rows</h2><table><thead><tr><th>Column</th><th>Type</th><th>Empty</th><th>Distinct nonempty</th><th>Range / top values</th><th>Invalid typed values</th></tr></thead><tbody>'+''.join(table)+'</tbody></table>'+''.join(charts)+'</section>')
     _, loans = read(root/'data/loans_team.csv')
-    _, rejected = read(root/'output/rejected.csv')
+    _, rejected = read(root/'output/rejected_rows.csv')
     reasons = Counter(r['ReasonCode'] for r in rejected)
     missing = sum(not r['ReturnedDate'].strip() for r in loans)
     duplicate = sum(n-1 for n in Counter(r['LoanID'] for r in loans if r['LoanID']).values())

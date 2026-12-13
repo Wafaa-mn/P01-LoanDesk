@@ -1,4 +1,4 @@
-import sqlite3
+﻿import sqlite3
 import pandas as pd
 import pytest
 
@@ -108,7 +108,7 @@ def test_run_ingestion_loads_and_stores_data(tmp_path, monkeypatch):
     )
 
     output_dir = tmp_path / "output"
-    database_path = output_dir / "loandesk.db"
+    database_path = output_dir / "project.sqlite"
     cache_path = output_dir / "cache" / "holidays.json"
 
     result = run_ingestion(
@@ -132,6 +132,21 @@ def test_run_ingestion_loads_and_stores_data(tmp_path, monkeypatch):
     assert result["case_records"] == 1
 
     assert (output_dir / "extractions.csv").exists()
+
+    extractions_csv = pd.read_csv(output_dir / "extractions.csv")
+
+    assert list(extractions_csv.columns) == [
+        "RecordID",
+        "item_condition",
+        "missing_accessories",
+        "extension_requested",
+        "ExtractionStatus",
+    ]
+
+    assert len(extractions_csv) == 1
+    assert extractions_csv.iloc[0]["RecordID"] == "L-0001"
+    assert extractions_csv.iloc[0]["ExtractionStatus"] == "ok"
+
     assert (output_dir / "flags.csv").exists()
     assert (output_dir / "cases.csv").exists()
 
@@ -144,7 +159,7 @@ def test_run_ingestion_loads_and_stores_data(tmp_path, monkeypatch):
 
     assert database_path.exists()
     assert (output_dir / "accepted_loans.csv").exists()
-    assert (output_dir / "rejected.csv").exists()
+    assert (output_dir / "rejected_rows.csv").exists()
 
     connection = sqlite3.connect(database_path)
 
@@ -174,7 +189,7 @@ def test_run_ingestion_loads_and_stores_data(tmp_path, monkeypatch):
         connection.close()
 
     rejected = pd.read_csv(
-        output_dir / "rejected.csv",
+        output_dir / "rejected_rows.csv",
         dtype=str,
         keep_default_na=False,
     )
@@ -186,6 +201,42 @@ def test_run_ingestion_loads_and_stores_data(tmp_path, monkeypatch):
     ]
     assert rejected.iloc[0]["ReasonCode"] == "MISSING_ID"
 
+    output_files = [
+        "accepted_loans.csv",
+        "rejected_rows.csv",
+        "extractions.csv",
+        "flags.csv",
+        "cases.csv",
+    ]
+
+    first_run_outputs = {
+        filename: (output_dir / filename).read_bytes()
+        for filename in output_files
+    }
+
+    second_result = run_ingestion(
+        loans_path,
+        assets_path,
+        borrowers_path,
+        output_dir,
+        database_path,
+        cache_path,
+    )
+
+    assert second_result == result
+
+    for filename in output_files:
+        assert (output_dir / filename).read_bytes() == first_run_outputs[filename]
+
+    connection = sqlite3.connect(database_path)
+    try:
+        assert connection.execute("SELECT COUNT(*) FROM loans").fetchone()[0] == 1
+        assert connection.execute("SELECT COUNT(*) FROM flags").fetchone()[0] == 1
+        assert connection.execute("SELECT COUNT(*) FROM cases").fetchone()[0] == 1
+    finally:
+        connection.close()
+
+
 
 def test_api_failure_does_not_rebuild_database(tmp_path, monkeypatch):
     loans_path, assets_path, borrowers_path = create_test_files(
@@ -193,7 +244,7 @@ def test_api_failure_does_not_rebuild_database(tmp_path, monkeypatch):
     )
 
     output_dir = tmp_path / "output"
-    database_path = output_dir / "loandesk.db"
+    database_path = output_dir / "project.sqlite"
 
     output_dir.mkdir()
     original_connection = sqlite3.connect(database_path)

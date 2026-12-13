@@ -345,18 +345,17 @@ def extract_dataframe(
     return extraction_df
 
 
+
 def evaluate_dev_set(
     dev_set: pd.DataFrame,
     client=None,
     cache_dir: Path | None = None,
     output_file: Path | None = None,
 ) -> pd.DataFrame:
-    """
-    Evaluate Gemini extraction against the labelled development set.
+    """Evaluate Gemini against the labelled development set.
 
-    Calculates exact-match correctness for each extracted field.
+    Writes one row per development text and extracted field.
     """
-
     required_columns = {
         "DevID",
         "Text",
@@ -375,15 +374,10 @@ def evaluate_dev_set(
     results = []
 
     for _, row in dev_set.iterrows():
-        result = {
-            "DevID": row["DevID"],
+        predictions = {
             "item_condition": None,
             "missing_accessories": None,
             "extension_requested": None,
-            "extraction_status": "failed",
-            "condition_correct": False,
-            "accessories_correct": False,
-            "extension_correct": False,
         }
 
         try:
@@ -393,76 +387,112 @@ def evaluate_dev_set(
                 cache_dir=cache_dir,
             )
 
-            predicted_accessories = sorted(
-                extraction.missing_accessories
-            )
-            gold_accessories = sorted(
-                json.loads(row["gold_missing_accessories"])
-            )
-
-            result.update({
+            predictions = {
                 "item_condition": extraction.item_condition,
-                "missing_accessories": json.dumps(
-                    extraction.missing_accessories
-                ),
+                "missing_accessories": extraction.missing_accessories,
                 "extension_requested": extraction.extension_requested,
-                "extraction_status": "ok",
-                "condition_correct": (
-                    extraction.item_condition
-                    == row["gold_item_condition"]
-                ),
-                "accessories_correct": (
-                    predicted_accessories == gold_accessories
-                ),
-                "extension_correct": (
-                    extraction.extension_requested
-                    == bool(row["gold_extension_requested"])
-                ),
+            }
+
+        except Exception:
+            pass
+
+        gold_values = {
+            "item_condition": row["gold_item_condition"],
+            "missing_accessories": json.loads(
+                row["gold_missing_accessories"]
+            ),
+            "extension_requested": (
+                str(row["gold_extension_requested"]).strip().lower()
+                == "true"
+            ),
+        }
+
+        for field, predicted in predictions.items():
+            gold = gold_values[field]
+
+            if field == "missing_accessories":
+                correct = (
+                    predicted is not None
+                    and {str(x).casefold() for x in predicted}
+                    == {str(x).casefold() for x in gold}
+                )
+                gold_export = json.dumps(gold)
+                predicted_export = (
+                    json.dumps(predicted)
+                    if predicted is not None else ""
+                )
+
+            elif field == "extension_requested":
+                correct = (
+                    predicted is not None
+                    and predicted == gold
+                )
+                gold_export = str(gold).lower()
+                predicted_export = (
+                    str(predicted).lower()
+                    if predicted is not None else ""
+                )
+
+            else:
+                correct = (
+                    predicted is not None
+                    and predicted == gold
+                )
+                gold_export = str(gold)
+                predicted_export = (
+                    str(predicted)
+                    if predicted is not None else ""
+                )
+
+            results.append({
+                "DevID": row["DevID"],
+                "Field": field,
+                "Gold": gold_export,
+                "Predicted": predicted_export,
+                "Correct": correct,
             })
 
-        except Exception as error:
-            result["extraction_error"] = str(error)
-
-        results.append(result)
-
-    evaluation_df = pd.DataFrame(results)
+    evaluation_df = pd.DataFrame(
+        results,
+        columns=["DevID", "Field", "Gold", "Predicted", "Correct"],
+    )
 
     if output_file is None:
         output_file = LLM_DEV_EVAL_FILE
 
     output_file.parent.mkdir(parents=True, exist_ok=True)
-
     evaluation_df.to_csv(output_file, index=False)
 
     return evaluation_df
 
+
 def calculate_evaluation_metrics(
     evaluation_df: pd.DataFrame,
 ) -> dict:
-    """
-    Calculate field-level accuracy using successful extractions only.
-    """
+    """Calculate accuracy for each extracted field."""
 
-    successful = evaluation_df[
-        evaluation_df["extraction_status"] == "ok"
+    fields = [
+        "item_condition",
+        "missing_accessories",
+        "extension_requested",
     ]
 
-    total = len(successful)
-
-    if total == 0:
-        return {
-            "evaluated_records": 0,
-            "condition_accuracy": 0.0,
-            "accessories_accuracy": 0.0,
-            "extension_accuracy": 0.0,
-        }
-
-    return {
-        "evaluated_records": total,
-        "condition_accuracy": successful["condition_correct"].mean(),
-        "accessories_accuracy": successful["accessories_correct"].mean(),
-        "extension_accuracy": successful["extension_correct"].mean(),
+    metrics = {
+        "evaluated_records": evaluation_df["DevID"].nunique(),
     }
+
+    for field in fields:
+        field_results = evaluation_df[
+            evaluation_df["Field"] == field
+        ]
+
+        metrics[f"{field}_accuracy"] = (
+            float(field_results["Correct"].mean())
+            if not field_results.empty
+            else 0.0
+        )
+
+    return metrics
 
 def run_dev_evaluation(
     client=None,

@@ -1,11 +1,31 @@
-DevID,item_condition,missing_accessories,extension_requested,extraction_status,condition_correct,accessories_correct,extension_correct
-DEV-01,good,[],False,ok,True,True,True
-DEV-02,worn,[],False,ok,True,True,True
-DEV-03,damaged,[],False,ok,True,True,True
-DEV-04,good,"[""power cable""]",False,ok,True,True,True
-DEV-05,damaged,"[""remote control"", ""HDMI cable""]",False,ok,True,True,True
-DEV-06,not_inspected,[],True,ok,True,True,True
-DEV-07,not_inspected,[],False,ok,True,True,True
-DEV-08,worn,"[""stylus""]",False,ok,True,True,True
-DEV-09,good,[],False,ok,True,True,True
-DEV-10,damaged,"[""windscreen""]",False,ok,True,True,True
+DevID,Field,Gold,Predicted,Correct
+DEV-01,item_condition,good,good,True
+DEV-01,missing_accessories,[],[],True
+DEV-01,extension_requested,false,false,True
+DEV-02,item_condition,worn,worn,True
+DEV-02,missing_accessories,[],[],True
+DEV-02,extension_requested,false,false,True
+DEV-03,item_condition,damaged,damaged,True
+DEV-03,missing_accessories,[],[],True
+DEV-03,extension_requested,false,false,True
+DEV-04,item_condition,good,good,True
+DEV-04,missing_accessories,"[""power cable""]","[""power cable""]",True
+DEV-04,extension_requested,false,false,True
+DEV-05,item_condition,damaged,damaged,True
+DEV-05,missing_accessories,"[""remote control"", ""HDMI cable""]","[""remote control"", ""HDMI cable""]",True
+DEV-05,extension_requested,false,false,True
+DEV-06,item_condition,not_inspected,not_inspected,True
+DEV-06,missing_accessories,[],[],True
+DEV-06,extension_requested,true,true,True
+DEV-07,item_condition,not_inspected,not_inspected,True
+DEV-07,missing_accessories,[],[],True
+DEV-07,extension_requested,false,false,True
+DEV-08,item_condition,worn,worn,True
+DEV-08,missing_accessories,"[""stylus""]","[""stylus""]",True
+DEV-08,extension_requested,false,false,True
+DEV-09,item_condition,good,good,True
+DEV-09,missing_accessories,[],[],True
+DEV-09,extension_requested,false,false,True
+DEV-10,item_condition,damaged,damaged,True
+DEV-10,missing_accessories,"[""windscreen""]","[""windscreen""]",True
+DEV-10,extension_requested,false,false,True

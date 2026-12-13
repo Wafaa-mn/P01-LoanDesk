@@ -18,7 +18,16 @@ def load_sql_queries(sql_path: Path) -> dict[str, str]:
     for line in content.splitlines():
         stripped = line.strip()
 
-        if stripped.startswith("-- Q") and stripped[4:].isdigit():
+        if stripped == "-- PRECISION":
+            if current_query is not None:
+                queries[current_query] = "\n".join(
+                    current_lines
+                ).strip()
+
+            current_query = None
+            current_lines = []
+
+        elif stripped.startswith("-- Q") and stripped[4:].isdigit():
             if current_query is not None:
                 queries[current_query] = "\n".join(
                     current_lines

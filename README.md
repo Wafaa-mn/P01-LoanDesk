@@ -34,7 +34,7 @@ P01-LoanDesk/
 â”‚   â”œâ”€â”€ reviews.csv             # Human review decisions
 â”‚   â”œâ”€â”€ review_evidence.csv     # Evidence for case reviews
 â”‚   â”œâ”€â”€ tuning_before_after.csv # R3 tuning comparison
-â”‚   â””â”€â”€ loandesk.db             # SQLite database
+â”‚   â””â”€â”€ project.sqlite             # SQLite database
 â”œâ”€â”€ main.py
 â”œâ”€â”€ requirements.txt
 â”œâ”€â”€ README.md
@@ -54,6 +54,50 @@ The project uses the following input files:
 - `llm_dev_set.csv` â€” development dataset used to evaluate text extraction.
 
 The current implementation uses team scope.
+
+## Gemini Extraction
+
+The project uses the Gemini API to extract structured information from loan desk notes.
+
+The extraction returns three fields:
+
+- `item_condition`: `good`, `worn`, `damaged`, or `not_inspected`.
+- `missing_accessories`: a list of missing accessories.
+- `extension_requested`: a Boolean value.
+
+Structured JSON output is requested using a JSON schema and validated in Python using Pydantic. Invalid responses are retried once, while API errors are retried up to the configured maximum number of attempts. Successful responses are cached to avoid unnecessary API calls.
+
+### API Key Configuration
+
+The Gemini API key must be configured through the `GEMINI_API_KEY` environment variable. Never commit the key to the repository or include it in screenshots or documentation.
+
+For Windows PowerShell, configure it as a user environment variable:
+
+```powershell
+[Environment]::SetEnvironmentVariable("GEMINI_API_KEY", "YOUR_API_KEY", "User")
+```
+
+For the current PowerShell session, load the saved variable:
+
+```powershell
+$env:GEMINI_API_KEY = [Environment]::GetEnvironmentVariable("GEMINI_API_KEY", "User")
+```
+
+### Development Evaluation
+
+Gemini extraction is evaluated against the 10 labelled examples in `data/llm_dev_set.csv`.
+
+The evaluation output is saved to `output/llm_dev_eval.csv`, with one row per development example and extracted field. It contains `DevID`, `Field`, `Gold`, `Predicted`, and `Correct`.
+
+**Latest development evaluation results:**
+
+| Field | Accuracy |
+|---|---:|
+| Item condition | 100% |
+| Missing accessories | 100% |
+| Extension requested | 100% |
+
+All three fields achieved 100% accuracy on the 10-example development set (30 field-level comparisons). These results describe the development dataset and do not guarantee equivalent accuracy on unseen records.
 
 ## Processing Pipeline
 
@@ -134,10 +178,10 @@ Generated files are stored in the `output/` directory.
 Important outputs include:
 
 - `accepted_loans.csv` â€” validated loan records.
-- `rejected.csv` â€” rejected loan records and validation reasons.
+- `rejected_rows.csv` â€” rejected loan records and validation reasons.
 - `flags.csv` â€” generated review flags.
 - `cases.csv` â€” generated review cases.
-- `loandesk.db` â€” SQLite database containing processed data.
+- `project.sqlite` â€” SQLite database containing processed data.
 - `run_report.json` â€” report generated for a pipeline execution.
 - `project_runs.xlsx` â€” local Excel run history.
 - `flow_receipt.json` â€” local receipt for the F1 logging operation.
@@ -245,29 +289,45 @@ The tuned precision is measured against the same 11 manually reviewed original R
 
 Run all commands from the repository root directory.
 
-Use the following commands to validate and reproduce the feedback loop analysis:
+Validate reviews and calculate rule precision:
 
 ```powershell
 python scripts/feedback_loop/validate_reviews.py
-python scripts/feedback_loop/calculate_precision.py
+python -m scripts.feedback_loop.calculate_precision
+```
+
+Generate tuned R3 flags using the default two-day grace period:
+
+```powershell
+python -m scripts.feedback_loop.generate_tuning
+```
+
+The grace period can be changed through the `--grace-days` argument. For example, to test a one-day grace period:
+
+```powershell
+python -m scripts.feedback_loop.generate_tuning --grace-days 1
+```
+
+The default remains two days. The tuning script preserves all non-R3 flags and writes the tuned results separately from the original pipeline outputs.
+
+Verify the tuning results:
+
+```powershell
 python scripts/feedback_loop/verify_tuning.py
 ```
 
-To regenerate the analysis outputs when needed:
+Regenerate the R3 precision comparison chart:
 
 ```powershell
-python scripts/feedback_loop/generate_tuning.py
 python scripts/feedback_loop/create_r3_chart.py
 ```
 
-The review creation and SQLite import scripts are:
+Run the automated tuning tests:
 
 ```powershell
-python scripts/feedback_loop/create_reviews.py
-python scripts/feedback_loop/import_reviews.py
+python -m pytest tests/test_tuning.py -q
 ```
 
-**Important:** Run the SQLite import only once after the database has been freshly generated and the reviews have been prepared. The normal pipeline recreates the database, so importing reviews must happen after that pipeline run. Do not rebuild the database after importing reviews unless you intend to import them again.  
 
 ### Generated Feedback Loop Outputs
 
@@ -307,7 +367,7 @@ The tuned R3 output is kept separate from the original pipeline output to preser
 
 ### X4 — Data-quality report
 
-Run `python scripts/data_quality.py` from the repository root. Open [the generated report](output/data_quality.html) in a browser. It profiles every column of each input CSV, counts empty and distinct nonempty values, shows numeric/date ranges or frequent values, charts numeric and date distributions, summarizes the saved quarantine by reason code and provides three data-driven observations. Dates are grouped by month; numeric charts show exact value frequencies. The quarantine is read from the existing output, not regenerated by this command.
+Run `python scripts/data_quality.py` from the repository root. Open the generated report at `output/data_quality.html` in a browser. It profiles every column of each input CSV, counts empty and distinct nonempty values, shows numeric/date ranges or frequent values, charts numeric and date distributions, summarizes the saved quarantine by reason code and provides three data-driven observations. Dates are grouped by month; numeric charts show exact value frequencies. The quarantine is read from the existing output, not regenerated by this command.
 
 Verification: `python -m pytest -q tests/test_data_quality.py` — three tests passed locally; the full suite of 100 tests also passed. [Test evidence](evidence/x4-tests.txt).
 
@@ -320,5 +380,4 @@ CI status badge:
 ![LoanDesk CI](https://github.com/Wafaa-mn/P01-LoanDesk/actions/workflows/ci.yml/badge.svg)
 
 [Verification status and failing/fixed run procedure](evidence/X6.md). Hosted CI verification completed successfully, including an intentional failing run and a successful fix.
-
 

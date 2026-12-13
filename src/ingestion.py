@@ -1,4 +1,4 @@
-
+﻿
 from __future__ import annotations
 
 from pathlib import Path
@@ -118,13 +118,34 @@ def run_ingestion(
     # 7. Export pipeline outputs.
     output_dir.mkdir(parents=True, exist_ok=True)
 
+        # Export Gemini extractions using the required CSV format.
+    extractions_export = extractions[
+        [
+            "RecordID",
+            "item_condition",
+            "missing_accessories",
+            "extension_requested",
+            "ExtractionStatus",
+        ]
+    ].copy()
+
+    extractions_export["ExtractionStatus"] = (
+        extractions_export["ExtractionStatus"]
+        .replace({"success": "ok"})
+    )
+
+    extractions_export.to_csv(
+        output_dir / "extractions.csv",
+        index=False,
+    )
+
     accepted.to_csv(
         output_dir / "accepted_loans.csv",
         index=False,
     )
 
     rejected.to_csv(
-        output_dir / "rejected.csv",
+        output_dir / "rejected_rows.csv",
         index=False,
     )
 

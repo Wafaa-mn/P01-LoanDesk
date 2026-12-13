@@ -283,12 +283,19 @@ def test_evaluate_dev_set_calculates_correctness(tmp_path):
         output_file=output_file,
     )
 
-    assert len(result) == 2
-    assert result["extraction_status"].tolist() == ["ok", "ok"]
+    assert len(result) == 6
+    assert list(result.columns) == [
+        "DevID",
+        "Field",
+        "Gold",
+        "Predicted",
+        "Correct",
+    ]
 
-    assert result["condition_correct"].tolist() == [True, False]
-    assert result["accessories_correct"].tolist() == [True, True]
-    assert result["extension_correct"].tolist() == [True, True]
+    assert result["Correct"].tolist() == [
+        True, True, True,
+        False, True, True,
+    ]
 
     assert output_file.exists()
 
@@ -296,32 +303,24 @@ def test_calculate_evaluation_metrics():
     import pandas as pd
 
     evaluation_df = pd.DataFrame([
-        {
-            "extraction_status": "ok",
-            "condition_correct": True,
-            "accessories_correct": True,
-            "extension_correct": False,
-        },
-        {
-            "extraction_status": "ok",
-            "condition_correct": False,
-            "accessories_correct": True,
-            "extension_correct": True,
-        },
-        {
-            "extraction_status": "failed",
-            "condition_correct": False,
-            "accessories_correct": False,
-            "extension_correct": False,
-        },
+        {"DevID": "DEV-01", "Field": "item_condition", "Correct": True},
+        {"DevID": "DEV-01", "Field": "missing_accessories", "Correct": True},
+        {"DevID": "DEV-01", "Field": "extension_requested", "Correct": False},
+        {"DevID": "DEV-02", "Field": "item_condition", "Correct": False},
+        {"DevID": "DEV-02", "Field": "missing_accessories", "Correct": True},
+        {"DevID": "DEV-02", "Field": "extension_requested", "Correct": True},
+        {"DevID": "DEV-03", "Field": "item_condition", "Correct": False},
+        {"DevID": "DEV-03", "Field": "missing_accessories", "Correct": False},
+        {"DevID": "DEV-03", "Field": "extension_requested", "Correct": False},
     ])
 
     metrics = calculate_evaluation_metrics(evaluation_df)
 
-    assert metrics["evaluated_records"] == 2
-    assert metrics["condition_accuracy"] == 0.5
-    assert metrics["accessories_accuracy"] == 1.0
-    assert metrics["extension_accuracy"] == 0.5
+    assert metrics["evaluated_records"] == 3
+    assert metrics["item_condition_accuracy"] == pytest.approx(1 / 3)
+    assert metrics["missing_accessories_accuracy"] == pytest.approx(2 / 3)
+    assert metrics["extension_requested_accuracy"] == pytest.approx(1 / 3)
+
 
 def test_run_dev_evaluation(tmp_path, monkeypatch):
     import pandas as pd
@@ -372,9 +371,64 @@ def test_run_dev_evaluation(tmp_path, monkeypatch):
         cache_dir=tmp_path / "cache",
     )
 
-    assert len(evaluation_df) == 1
+    assert len(evaluation_df) == 3
+    assert list(evaluation_df.columns) == [
+        "DevID",
+        "Field",
+        "Gold",
+        "Predicted",
+        "Correct",
+    ]
+
     assert metrics["evaluated_records"] == 1
-    assert metrics["condition_accuracy"] == 1.0
-    assert metrics["accessories_accuracy"] == 1.0
-    assert metrics["extension_accuracy"] == 1.0
+    assert metrics["item_condition_accuracy"] == 1.0
+    assert metrics["missing_accessories_accuracy"] == 1.0
+    assert metrics["extension_requested_accuracy"] == 1.0
     assert output_file.exists()
+
+def test_evaluate_dev_set_parses_string_booleans(tmp_path):
+    import pandas as pd
+
+    dev_set = pd.DataFrame([
+        {
+            "DevID": "DEV-FALSE",
+            "Text": "Device works fine.",
+            "gold_item_condition": "good",
+            "gold_missing_accessories": "[]",
+            "gold_extension_requested": "false",
+        },
+        {
+            "DevID": "DEV-TRUE",
+            "Text": "Device works fine.",
+            "gold_item_condition": "good",
+            "gold_missing_accessories": "[]",
+            "gold_extension_requested": "true",
+        },
+    ])
+
+    class BooleanModels:
+        def generate_content(self, **kwargs):
+            return SimpleNamespace(
+                text=(
+                    '{"item_condition": "good", '
+                    '"missing_accessories": [], '
+                    '"extension_requested": false}'
+                )
+            )
+
+    class BooleanClient:
+        def __init__(self):
+            self.models = BooleanModels()
+
+    result = evaluate_dev_set(
+        dev_set,
+        client=BooleanClient(),
+        cache_dir=tmp_path / "cache",
+        output_file=tmp_path / "evaluation.csv",
+    )
+
+    extension_result = result[
+    result["Field"] == "extension_requested"
+]
+
+    assert extension_result["Correct"].tolist() == [True, False]

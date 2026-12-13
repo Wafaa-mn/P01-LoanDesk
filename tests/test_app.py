@@ -1,4 +1,4 @@
-
+﻿
 from __future__ import annotations
 
 import pandas as pd
@@ -26,7 +26,7 @@ def test_save_outputs_creates_directory_and_files(tmp_path):
 
     assert output_dir.exists()
     assert (output_dir / "accepted_loans.csv").exists()
-    assert (output_dir / "rejected.csv").exists()
+    assert (output_dir / "rejected_rows.csv").exists()
 
 
 def test_save_outputs_preserves_data_and_columns(tmp_path):
@@ -51,7 +51,7 @@ def test_save_outputs_preserves_data_and_columns(tmp_path):
     )
 
     saved_rejected = pd.read_csv(
-        tmp_path / "rejected.csv",
+        tmp_path / "rejected_rows.csv",
         dtype=str,
     )
 
@@ -100,7 +100,7 @@ def test_run_pipeline_processes_and_saves_records(tmp_path, capsys):
     )
 
     accepted = pd.read_csv(output_dir / "accepted_loans.csv")
-    rejected = pd.read_csv(output_dir / "rejected.csv")
+    rejected = pd.read_csv(output_dir / "rejected_rows.csv")
 
     assert len(accepted) == 1
     assert len(rejected) == 1
@@ -157,7 +157,7 @@ def test_save_outputs_handles_empty_results(tmp_path):
     )
 
     saved_rejected = pd.read_csv(
-        tmp_path / "rejected.csv"
+        tmp_path / "rejected_rows.csv"
     )
 
     assert saved_accepted.empty

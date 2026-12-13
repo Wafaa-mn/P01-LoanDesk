@@ -1,3 +1,4 @@
+﻿
 from scripts.data_quality import generate, profile
 
 
@@ -17,9 +18,20 @@ def test_profile_numeric():
 def test_generate(tmp_path):
     from shutil import copytree
     from scripts.data_quality import ROOT
+
     copytree(ROOT / 'data', tmp_path / 'data')
-    (tmp_path / 'output').mkdir()
-    (tmp_path / 'output/rejected.csv').write_bytes((ROOT / 'output/rejected.csv').read_bytes())
+    output_dir = tmp_path / 'output'
+    output_dir.mkdir()
+
+    rejected_csv = (
+        "SourceRow,RecordID,ReasonCode\n"
+        "3,L-0003,DUPLICATE_ID\n"
+    )
+    (output_dir / 'rejected_rows.csv').write_text(
+        rejected_csv,
+        encoding='utf-8',
+    )
+
     result = generate(tmp_path).read_text(encoding='utf-8')
     assert 'Three observations' in result
     assert 'DUPLICATE_ID' in result

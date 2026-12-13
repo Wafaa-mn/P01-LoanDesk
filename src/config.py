@@ -1,4 +1,4 @@
-
+﻿
 from __future__ import annotations
 
 from datetime import date
@@ -66,7 +66,7 @@ HOLIDAY_CACHE_FILE = CACHE_DIR / "public_holidays_2026_HU.json"
 API_TIMEOUT = 10
 
 # SQLite database
-DATABASE_FILE = OUTPUT_DIR / "loandesk.db"
+DATABASE_FILE = OUTPUT_DIR / "project.sqlite"
 
 
 # Gemini model used for structured extraction
@@ -84,4 +84,3 @@ EXTRACTION_CACHE_DIR = CACHE_DIR / "gemini_extractions"
 # Gemini API retry configuration
 GEMINI_MAX_ATTEMPTS = 3
 GEMINI_RETRY_DELAY = 2
-

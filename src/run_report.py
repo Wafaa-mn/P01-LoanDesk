@@ -1,4 +1,4 @@
-
+﻿
 import json
 import uuid
 from datetime import datetime
@@ -12,7 +12,7 @@ def generate_run_report(output_dir="output"):
     output_path = Path(output_dir)
 
     accepted = pd.read_csv(output_path / "accepted_loans.csv")
-    rejected = pd.read_csv(output_path / "rejected.csv")
+    rejected = pd.read_csv(output_path / "rejected_rows.csv")
     cases = pd.read_csv(output_path / "cases.csv")
 
     accepted_count = len(accepted)

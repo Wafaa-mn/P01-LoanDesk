@@ -1,4 +1,4 @@
-
+﻿
 import json
 from datetime import datetime
 from uuid import UUID
@@ -18,7 +18,7 @@ def create_output_files(output_dir):
 
     pd.DataFrame({
         "LoanID": ["L3"],
-    }).to_csv(output_dir / "rejected.csv", index=False)
+    }).to_csv(output_dir / "rejected_rows.csv", index=False)
 
     pd.DataFrame({
         "Severity": ["High", "Medium", " high ", "Low"],
