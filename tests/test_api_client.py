@@ -150,7 +150,7 @@ def test_fetch_holiday_response_rejects_invalid_payload(
             "date": "2026-01-01",
             "localName": "Újév",
             "name": "New Year's Day",
-            # The required "global" field is missing.
+                                                     
         }
     ]
 

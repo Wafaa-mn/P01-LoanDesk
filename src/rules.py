@@ -43,7 +43,7 @@ def generate_flags(
 
     flags: list[dict] = []
 
-    # Prepare lookup sets and dictionaries once.
+                                                
     holiday_dates = set(holidays["HolidayDate"].astype(str))
 
     borrower_limits = borrowers.set_index("BorrowerID")[
@@ -55,7 +55,7 @@ def generate_flags(
         for _, row in extractions.iterrows()
     }
 
-    # Count all currently open loans for each borrower.
+                                                       
     open_loans = loans[
         loans["ReturnedDate"].apply(_clean) == ""
     ]
@@ -84,13 +84,13 @@ def generate_flags(
         returned_date = _clean(loan["ReturnedDate"])
         is_open = returned_date == ""
 
-        # R1 — DUE_ON_HOLIDAY (Medium)
+                                      
         if is_open and due_date in holiday_dates:
             add_flag(
                 record_id, "R1", "DUE_ON_HOLIDAY", "Medium"
             )
 
-        # Retrieve extraction only when it exists and succeeded.
+                                                                
         extraction = extraction_lookup.get(record_id)
         extraction_succeeded = (
             extraction is not None
@@ -98,7 +98,7 @@ def generate_flags(
             == "success"
         )
 
-        # R2 — DAMAGED_OR_INCOMPLETE (High)
+                                           
         if extraction_succeeded:
             item_condition = _clean(
                 extraction["item_condition"]
@@ -131,7 +131,7 @@ def generate_flags(
                     "High",
                 )
 
-        # R3 — LATE_OR_OVERDUE (High)
+                                     
         is_late = False
 
         if is_open:
@@ -145,7 +145,7 @@ def generate_flags(
             )
 
         if scope == "team":
-            # R4 — TOO_MANY_OPEN_LOANS (Medium)
+                                               
             borrower_limit = borrower_limits[borrower_id]
             borrower_open_count = open_counts.get(borrower_id, 0)
 
@@ -160,7 +160,7 @@ def generate_flags(
                     "Medium",
                 )
 
-            # R5 — EXTENSION_ON_OVERDUE (Medium)
+                                                
             if extraction_succeeded and is_open:
                 extension_requested = _to_bool(
                     extraction["extension_requested"]

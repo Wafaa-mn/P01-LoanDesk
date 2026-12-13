@@ -1,4 +1,4 @@
-﻿
+
 from __future__ import annotations
 
 import argparse
@@ -37,24 +37,24 @@ def run_pipeline(
 ) -> None:
     """Run the initial loan loading and validation pipeline."""
 
-    # Load input data
+                     
     loans = load_cases(loans_path)
     assets, borrowers = load_master_data(
         assets_path,
         borrowers_path,
     )
 
-    # Validate loan records
+                           
     accepted, rejected = validate_input(
         loans,
         assets,
         borrowers,
     )
 
-    # Save results
+                  
     save_outputs(accepted, rejected, output_dir)
 
-    # Print run summary
+                       
     print("LoanDesk ingestion summary")
     print("--------------------------")
     print(f"Input records:    {len(loans)}")

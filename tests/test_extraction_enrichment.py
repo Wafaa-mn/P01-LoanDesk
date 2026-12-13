@@ -86,7 +86,7 @@ def test_extract_loan_information_retries_api_errors(monkeypatch):
         def __init__(self):
             self.models = FailingModels()
 
-    # Avoid waiting during the test
+                                   
     monkeypatch.setattr(
         "src.extraction_enrichment.time.sleep",
         lambda _: None,
@@ -181,14 +181,14 @@ def test_extract_loan_information_uses_cache(tmp_path):
     client = CountingClient()
     note = "The fan is cracked. Missing HDMI cable."
 
-    # First request: Gemini should be called
+                                            
     first_result = extract_loan_information(
         note,
         client=client,
         cache_dir=tmp_path,
     )
 
-    # Second request: result should come from cache
+                                                   
     second_result = extract_loan_information(
         note,
         client=client,

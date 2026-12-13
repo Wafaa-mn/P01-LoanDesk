@@ -25,7 +25,7 @@ from src.config import (
     DEV_SET_FILE
 )
 
-# Allowed condition values for a loaned item
+                                            
 ItemCondition = Literal[
     "good",
     "worn",
@@ -136,7 +136,7 @@ def load_cached_extraction(
         return LoanExtraction.model_validate(cached_data)
 
     except (json.JSONDecodeError, ValueError, OSError):
-        # Ignore corrupted or invalid cache entries
+                                                   
         return None
 
 
@@ -177,17 +177,17 @@ def extract_loan_information(
     if not isinstance(text, str) or not text.strip():
         raise ValueError("Loan note text must not be empty.")
 
-    # Use the configured cache directory unless another is supplied
+                                                                   
     if cache_dir is None:
         cache_dir = EXTRACTION_CACHE_DIR
 
-    # Check the cache before calling Gemini
+                                           
     cached_extraction = load_cached_extraction(text, cache_dir)
 
     if cached_extraction is not None:
         return cached_extraction
 
-    # Create Gemini client using the environment API key
+                                                        
     if client is None:
         api_key = os.getenv("GEMINI_API_KEY")
 
@@ -224,7 +224,7 @@ def extract_loan_information(
 
             extraction = LoanExtraction.model_validate_json(raw_text)
 
-            # Cache only successful, validated extractions
+                                                          
             save_cached_extraction(text, extraction, cache_dir)
 
             return extraction
@@ -243,7 +243,7 @@ def extract_loan_information(
 
             error_message = str(exc)
 
-            # Respect Gemini's requested retry delay for rate limits.
+                                                                     
             if "429" in error_message or "RESOURCE_EXHAUSTED" in error_message:
                 match = re.search(
                     r"retryDelay['\"]?\s*:\s*['\"]([\d.]+)s",

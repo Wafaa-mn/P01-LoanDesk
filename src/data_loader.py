@@ -27,7 +27,7 @@ def load_cases(path: Path) -> pd.DataFrame:
     df = load_csv(path)
     validate_loan_columns(df)
 
-    # CSV line 1 contains the header, so the first data row is line 2.
+                                                                      
     df.insert(0, "SourceRow", range(2, len(df) + 2))
 
     return df

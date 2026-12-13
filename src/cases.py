@@ -64,12 +64,12 @@ def generate_cases(
 
     cases = []
 
-    # Group flags so that each flagged loan creates only one case.
+                                                                  
     for record_id, group in flags.groupby("RecordID"):
 
         loan = loan_lookup[record_id]
 
-        # Sort reason codes in the required R1-R5 order.
+                                                        
         ordered_flags = group.copy()
         ordered_flags["_order"] = (
             ordered_flags["RuleID"].map(RULE_ORDER)
@@ -80,7 +80,7 @@ def generate_cases(
             ordered_flags["ReasonCode"].astype(str)
         )
 
-        # A case is High if at least one of its flags is High.
+                                                              
         severity = (
             "High"
             if (group["Severity"] == "High").any()

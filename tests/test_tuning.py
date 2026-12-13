@@ -146,7 +146,7 @@ def test_verification_rejects_lost_confirmed_flag(tuning_project):
         open(tuned_file, newline="", encoding="utf-8-sig")
     ))
 
-    # Remove only the confirmed R3 flag.
+                                        
     tuned_rows = [
         row for row in tuned_rows
         if not (

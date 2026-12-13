@@ -341,4 +341,3 @@ def insert_cases(
         """,
         rows,
     )
-    

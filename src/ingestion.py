@@ -1,4 +1,4 @@
-﻿
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -39,7 +39,7 @@ def run_ingestion(
     if scope not in {"team", "solo"}:
         raise ValueError("scope must be either 'team' or 'solo'.")
 
-    # 1. Load and validate input data.
+                                      
     loans = load_cases(loans_path)
     assets, borrowers = load_master_data(
         assets_path,
@@ -52,10 +52,10 @@ def run_ingestion(
         borrowers,
     )
 
-    # 2. Retrieve nationwide Hungarian public holidays.
+                                                       
     holidays = get_national_holidays(holiday_cache_path)
 
-    # 3. Extract information from accepted loan notes using Gemini.
+                                                                   
     raw_extractions = extract_dataframe(
         accepted,
         client=extraction_client,
@@ -63,7 +63,7 @@ def run_ingestion(
         output_file=output_dir / "extractions.csv",
     )
 
-    # 4. Adapt Gemini output to the format expected by rules and cases.
+                                                                       
     extractions = raw_extractions.rename(
         columns={
             "LoanID": "RecordID",
@@ -76,7 +76,7 @@ def run_ingestion(
         .replace({"ok": "success"})
     )
 
-    # 5. Generate rule flags and review cases.
+                                              
     flags = generate_flags(
         accepted,
         borrowers,
@@ -93,7 +93,7 @@ def run_ingestion(
         flags,
     )
 
-    # 6. Rebuild the database and insert all records.
+                                                     
     create_database(database_path)
 
     connection = connect_database(database_path)
@@ -115,10 +115,10 @@ def run_ingestion(
     finally:
         connection.close()
 
-    # 7. Export pipeline outputs.
+                                 
     output_dir.mkdir(parents=True, exist_ok=True)
 
-        # Export Gemini extractions using the required CSV format.
+                                                                  
     extractions_export = extractions[
         [
             "RecordID",

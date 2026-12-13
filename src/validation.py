@@ -35,19 +35,19 @@ def validate_input(
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Validate loan records and separate accepted and rejected records."""
 
-    # Work on a copy so the original DataFrame is not modified.
+                                                               
     df = df.copy()
 
-    # Add source row numbers if the loader has not already added them.
+                                                                      
     if "SourceRow" not in df.columns:
         df.insert(0, "SourceRow", range(2, len(df) + 2))
 
-    # Remove surrounding whitespace before performing checks.
+                                                             
     for column in df.columns:
         if column != "SourceRow":
             df[column] = df[column].apply(clean_value)
 
-    # Build sets of valid master-data IDs.
+                                          
     valid_asset_ids = set(assets["AssetID"].apply(clean_value))
     valid_borrower_ids = set(borrowers["BorrowerID"].apply(clean_value))
 
@@ -62,26 +62,26 @@ def validate_input(
 
         reason_code = None
 
-        # 1. Missing ID
+                       
         if not loan_id:
             reason_code = "MISSING_ID"
 
-        # 2. Duplicate ID
+                         
         elif loan_id in seen_ids:
             reason_code = "DUPLICATE_ID"
 
         else:
-            # Remember the ID even if a later check rejects this record.
+                                                                        
             seen_ids.add(loan_id)
 
-            # 3. Unknown reference
+                                  
             if (
                 asset_id not in valid_asset_ids
                 or borrower_id not in valid_borrower_ids
             ):
                 reason_code = "UNKNOWN_REFERENCE"
 
-            # 4. Invalid date
+                             
             elif (
                 not is_valid_date(row["LoanDate"])
                 or not is_valid_date(row["DueDate"])
@@ -92,7 +92,7 @@ def validate_input(
             ):
                 reason_code = "INVALID_DATE"
 
-            # 5. Invalid value
+                              
             elif row["Purpose"] not in ALLOWED_PURPOSES:
                 reason_code = "INVALID_VALUE"
 
